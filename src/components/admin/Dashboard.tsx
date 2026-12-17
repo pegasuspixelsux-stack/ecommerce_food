@@ -7,7 +7,6 @@ import { motion } from "framer-motion";
 import { ChartColumn, Columns3, Megaphone, Package, Tags, Truck, PanelLeftClose, PanelLeftOpen, ReceiptText, BadgePercent, Settings, Store, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { BrandIcon } from "@/components/BrandIcon";
-import { useBrand } from "@/context/StoreConfigContext";
 import { adminNavOpen as navOpen } from "@/lib/adminNav";
 import { Kpis } from "@/components/admin/Kpis";
 import { FleetTab } from "@/components/admin/FleetTab";
@@ -36,7 +35,6 @@ const tabs = [
 
 export function Dashboard() {
   const open = navOpen.useValue();
-  const { name: brandName } = useBrand();
   const { session, ready } = useAuth();
   const router = useRouter();
   const requested = useSearchParams().get("tab");
@@ -59,7 +57,7 @@ export function Dashboard() {
           <div className="min-w-0">
             <Link href="/" className="flex min-h-11 items-center gap-2">
               <BrandIcon />
-              <span className={`font-display text-[1.05rem] font-medium whitespace-nowrap ${open ? "" : "md:sr-only"}`}>{brandName}</span>
+              <span className={`font-display text-[1.05rem] font-medium whitespace-nowrap ${open ? "" : "md:sr-only"}`}>Your Logo</span>
             </Link>
             
           </div>

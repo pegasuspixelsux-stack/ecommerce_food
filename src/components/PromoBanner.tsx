@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import { BrandIcon } from "@/components/BrandIcon";
-import { useBrand } from "@/context/StoreConfigContext";
 import type { Category } from "@/data/products";
 import { useCharges } from "@/lib/charges";
 import { money } from "@/lib/format";
@@ -27,11 +26,10 @@ const muted = "text-white/90";
 
 /* Marca del súper en la esquina superior izquierda de cada oferta. Decorativa: el nombre ya está en la barra. */
 function BrandMark() {
-  const { name } = useBrand();
   return (
     <div aria-hidden className="flex items-center gap-2">
       <BrandIcon size="size-8" iconSize="size-4" box="rounded-xl bg-white/20 ring-1 ring-white/40" />
-      <span className="font-display text-sm font-medium">{name}</span>
+      <span className="font-display text-sm font-medium">Your Logo</span>
     </div>
   );
 }
@@ -62,15 +60,14 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
             <Image src={o.image} unoptimized={!o.image.startsWith("/")} alt="" fill preload={i === 0} sizes="100vw" className="-z-10 object-cover" />
             <div aria-hidden className={`absolute inset-0 -z-10 ${t}`} />
             <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-20 bg-linear-to-b from-black/35 to-transparent" />
+            {/* Toda la tarjeta es el botón que lleva a la categoría. */}
+            <button type="button" aria-label={`Ver ofertas de ${o.category}`} onClick={() => onShop(o.category)} className="press absolute inset-0 z-10 rounded-3xl" />
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4">
               <BrandMark />
               <div>
                 <p className={`text-sm ${muted}`}>{o.category}</p>
                 <Heading title={o.title} className={`mt-1 truncate text-base ${text}`}>{o.title}</Heading>
               </div>
-              <button type="button" aria-label={`Ver ofertas de ${o.category}`} onClick={() => onShop(o.category)} className="press min-h-11 self-start rounded-2xl bg-white px-4 font-semibold text-ink">
-                Ver ofertas
-              </button>
             </div>
           </li>
         );
