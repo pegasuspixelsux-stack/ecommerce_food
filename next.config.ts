@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Las fotos ya son JPG livianos en /public: se sirven directo, sin el optimizador de Vercel (devuelve 402 al pasar la cuota).
+  images: { unoptimized: true },
   /* config options here */
   experimental: {
     agentFeedback: true,
