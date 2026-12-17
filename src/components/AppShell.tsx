@@ -46,8 +46,8 @@ function AdminOffset() {
 function BarSpacer() {
   const { count } = useCart();
   const pathname = usePathname();
-  // En la portada ese espacio lo pone el relleno del pie de página, para que el verde siga sin corte.
-  if (pathname === "/") return null;
+  // En las páginas con pie de página (portada y producto) ese espacio lo pone el relleno del pie, para que el color siga sin corte.
+  if (pathname === "/" || pathname.startsWith("/producto/")) return null;
   return <div aria-hidden className={count > 0 ? "h-[calc(var(--tabbar)+5rem)] md:h-24" : "h-[var(--tabbar)] md:h-0"} />;
 }
 

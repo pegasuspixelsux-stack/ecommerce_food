@@ -1,26 +1,91 @@
 "use client";
 
 import { useState } from "react";
+import { Printer } from "lucide-react";
 import { useData } from "@/context/DataContext";
 import { money, when } from "@/lib/format";
 import { deliveryLabel, itemsTotal, orderTotal } from "@/lib/order";
-import { orderStatuses, type Order, type OrderStatus } from "@/lib/types";
+import { orderStatuses, type Order } from "@/lib/types";
 import { Drawer } from "@/components/Drawer";
+import { Modal } from "@/components/Modal";
 import { PhoneOrder } from "@/components/admin/PhoneOrder";
 import { statusTone } from "@/components/StatusBadge";
 import { button, TabHeader } from "@/components/admin/ui";
 
+const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Ticket de preparación: qué sacar del depósito. Sin precios ni totales (no es una factura). */
+function printPickTicket(o: Order) {
+  const rows = o.items
+    .map((i) => `<tr><td class="box">&#9744;</td><td class="qty">${i.quantity}</td><td>${esc(i.name)} <small>(${esc(i.unit)})</small></td></tr>`)
+    .join("");
+  const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Ticket ${esc(o.id)}</title><style>
+    body{font:14px/1.4 system-ui,sans-serif;margin:16px;max-width:80mm;color:#000}
+    h1{font-size:18px;margin:0 0 4px}p{margin:2px 0}table{width:100%;border-collapse:collapse;margin-top:10px}
+    td{padding:6px 2px;border-bottom:1px dashed #000;vertical-align:top}.box{width:18px;font-size:18px}.qty{width:34px;font-weight:700;font-size:16px}
+    small{color:#333}.notes{margin-top:10px;padding:6px;border:2px solid #000;font-weight:700}
+  </style></head><body>
+    <h1>Preparación de pedido ${esc(o.id)}</h1>
+    <p>${esc(when(o.createdAt))}</p>
+    <p><b>${esc(o.customer)}</b> ${esc(o.phone)}</p>
+    <p>${esc(o.address || "Retira en el local")}</p>
+    <table>${rows}</table>
+    ${o.notes ? `<p class="notes">Notas: ${esc(o.notes)}</p>` : ""}
+    <p style="margin-top:12px">Preparado por: ____________</p>
+  </body></html>`;
+  const w = window.open("", "_blank", "width=420,height=640");
+  if (!w) return;
+  w.document.write(html);
+  w.document.close();
+  w.focus();
+  w.print();
+}
+
 function StatusSelect({ order }: { order: Order }) {
   const { setStatus } = useData();
   return (
-    <select
-      aria-label={`Estado del pedido ${order.id}`}
-      value={order.status}
-      onChange={(e) => setStatus(order.id, e.target.value as OrderStatus)}
-      className={`min-h-11 rounded-xl px-3 text-sm ${statusTone[order.status]}`}
-    >
-      {orderStatuses.map((s) => <option key={s}>{s}</option>)}
-    </select>
+    <div role="group" aria-label={`Estado del pedido ${order.id}`} className="flex flex-wrap gap-1.5">
+      {orderStatuses.map((s) => {
+        const active = order.status === s;
+        return (
+          <button
+            key={s}
+            type="button"
+            aria-pressed={active}
+            onClick={() => setStatus(order.id, s)}
+            className={`press min-h-11 rounded-xl px-3 text-sm whitespace-nowrap ${active ? `${statusTone[s]} font-semibold` : "border border-line bg-white text-muted hover:text-ink"}`}
+          >
+            {s}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PaymentRow({ order }: { order: Order }) {
+  const { setPaid } = useData();
+  const options = [{ label: "Pago pendiente", value: false }, { label: "Pago confirmado", value: true }];
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+      <p className="text-sm">Forma de pago: <span className="font-semibold">{order.payment ?? "Sin definir"}</span></p>
+      <div role="group" aria-label={`Pago del pedido ${order.id}`} className="flex flex-wrap gap-1.5">
+        {options.map((o) => {
+          const active = Boolean(order.paid) === o.value;
+          return (
+            <button
+              key={o.label}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setPaid(order.id, o.value)}
+              className={`press min-h-11 rounded-xl px-3 text-sm whitespace-nowrap ${active ? (o.value ? "border border-secondary bg-secondary text-white font-semibold" : "border border-primary bg-primary/15 text-ink font-semibold") : "border border-line bg-white text-muted hover:text-ink"}`}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -45,6 +110,9 @@ export function OrdersTab() {
             <p className="">{o.customer} <span className="font-normal text-muted">{o.phone}</span></p>
             {o.wholesale && <p className="text-sm text-secondary">Mayorista: {o.wholesale.name}, {o.wholesale.tierName}{o.channel === "phone" ? ", por teléfono" : ""}</p>}
             <p className="truncate text-sm text-muted">{o.items.map((i) => `${i.quantity} x ${i.name}`).join(", ")}</p>
+            <div className="mt-3 space-y-2">
+              <PaymentRow order={o} />
+            </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <StatusSelect order={o} />
               <button type="button" onClick={() => setOpenId(o.id)} className={`${button} box`}>Ver detalle</button>
@@ -57,10 +125,16 @@ export function OrdersTab() {
         {phoneOpen && <PhoneOrder onDone={() => setPhoneOpen(false)} />}
       </Drawer>
 
-      <Drawer open={Boolean(detail)} onClose={() => setOpenId("")} title={`Pedido ${openId}`}>
+      <Modal open={Boolean(detail)} onClose={() => setOpenId("")} title={`Pedido ${openId}`}>
         {detail && (
           <div className="space-y-4 overflow-y-auto p-5">
-            <StatusSelect order={detail} />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <StatusSelect order={detail} />
+              <button type="button" onClick={() => printPickTicket(detail)} className={`${button} box inline-flex items-center gap-2`}>
+                <Printer aria-hidden className="size-5" /> Imprimir ticket de preparación
+              </button>
+            </div>
+            <PaymentRow order={detail} />
             {detail.wholesale && <p className=" text-secondary">Mayorista: {detail.wholesale.name}, {detail.wholesale.tierName}</p>}
             <div>
               <p className="">{detail.customer}</p>
@@ -82,11 +156,10 @@ export function OrdersTab() {
               {detail.tax ? <div className="price flex justify-between"><dt>IVA ({detail.taxRate}%)</dt><dd>{money(detail.tax)}</dd></div> : null}
               <div className="price flex justify-between"><dt>Envío</dt><dd>{deliveryLabel(detail)}</dd></div>
               <div className="price flex justify-between font-display text-xl font-medium"><dt>Total</dt><dd>{money(orderTotal(detail))}</dd></div>
-              {detail.payment && <div className="flex justify-between"><dt>Forma de pago</dt><dd>{detail.payment}</dd></div>}
             </dl>
           </div>
         )}
-      </Drawer>
+      </Modal>
     </section>
   );
 }

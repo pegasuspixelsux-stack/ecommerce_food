@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Footer } from "@/components/Footer";
 import { ProductDetail } from "@/components/ProductDetail";
 import { seedProducts } from "@/data/products";
 
@@ -8,8 +9,14 @@ export function generateStaticParams() {
 
 export default function ProductPage() {
   return (
-    <Suspense fallback={<main className="min-h-[60dvh] p-6 text-muted">Cargando producto…</main>}>
-      <ProductDetail />
-    </Suspense>
+    <>
+      <Suspense fallback={<main className="min-h-[60dvh] p-6 text-muted">Cargando producto…</main>}>
+        <ProductDetail />
+      </Suspense>
+      {/* Mismo pie que el inicio, separado del contenido. */}
+      <div className="mt-16 md:mt-24">
+        <Footer />
+      </div>
+    </>
   );
 }

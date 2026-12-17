@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { faqs, policies } from "@/data/content";
 import { store } from "@/data/store";
 import type { Category } from "@/data/products";
@@ -18,6 +18,17 @@ export type Filter = Category | "Todos";
 export function Storefront() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Filter>("Todos");
+  const [stuck, setStuck] = useState(false);
+  const sentinel = useRef<HTMLDivElement>(null);
+
+  // La fila de categorías queda fija bajo la barra (64px); se detecta cuando el marcador pasa por detrás de la barra.
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 64), { rootMargin: "-64px 0px 0px 0px" });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const showOffer = (offer: Category) => {
     setQuery("");
@@ -27,13 +38,16 @@ export function Storefront() {
 
   return (
     <>
+      {/* Degradado azul en lo alto de la portada; las categorías usan el mismo azul. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-linear-to-b from-[var(--scroll-yellow)] to-white" />
       <main className="mx-auto max-w-[1440px] px-4">
         <SearchBar variant="mobile" value={query} onChange={setQuery} />
         <PromoBanner onShop={showOffer} />
         {/* Contiene la fila fija y el catálogo: la fila deja de fijarse al terminar los productos. */}
         <div>
         {/* Escritorio: categorías y buscador en una sola fila, fija bajo la barra al desplazarse. */}
-        <div className="md:sticky md:top-16 md:z-20 md:mt-8 md:flex md:items-center md:gap-6 md:py-1 md:backdrop-blur-md">
+        <div ref={sentinel} aria-hidden className="h-0" />
+        <div data-stuck={stuck} className="catalog-dock md:sticky md:top-16 md:z-20 md:mt-8 md:flex md:items-center md:gap-6 md:py-1">
           <CategoryPills value={category} onChange={setCategory} />
           <SearchBar variant="desktop" value={query} onChange={setQuery} />
         </div>

@@ -12,13 +12,18 @@ import { offersStore } from "@/lib/offers";
 
 const INTERVAL = 6000;
 
-/* Un color por oferta, en este orden: rojo, naranja y amarillo, todos con texto blanco.
-   El lado del texto (izquierda) es el más oscuro de cada degradado; una sombra suave refuerza el contraste. */
+/* Un color por oferta, en este orden: verde, amarillo, rojo y azul, todos con texto blanco.
+   La foto es el fondo y el color sube en degradado desde la esquina inferior izquierda, donde va el texto. */
+const shadow = "[text-shadow:0_1px_3px_rgb(0_0_0/0.35)]";
+/* Los mismos cuatro colores en móvil y escritorio. */
 const tones = [
-  { name: "rojo", bg: "bg-linear-to-r from-[#a51d1d] to-[#e03131]", text: "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.25)]", muted: "text-white/90", dark: true },
-  { name: "naranja", bg: "bg-linear-to-r from-[#c2410c] to-[#f76707]", text: "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3)]", muted: "text-white/90", dark: true },
-  { name: "amarillo", bg: "bg-linear-to-r from-[#b45309] to-[#f59f00]", text: "text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.3)]", muted: "text-white/90", dark: true },
+  "bg-linear-to-tr from-[#15803d]/60 from-15% via-[#15803d]/30 via-50% to-transparent to-85%",
+  "bg-linear-to-tr from-[#a16207]/60 from-15% via-[#a16207]/30 via-50% to-transparent to-85%",
+  "bg-linear-to-tr from-[#a51d1d]/60 from-15% via-[#a51d1d]/30 via-50% to-transparent to-85%",
+  "bg-linear-to-tr from-[#1d4ed8]/60 from-15% via-[#1d4ed8]/30 via-50% to-transparent to-85%",
 ];
+const text = `text-white ${shadow}`;
+const muted = "text-white/90";
 
 /* Marca del súper en la esquina superior izquierda de cada oferta. Decorativa: el nombre ya está en la barra. */
 function BrandMark() {
@@ -45,25 +50,23 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
     return () => clearTimeout(timer);
   }, [index, paused, held, offers.length]);
 
-  const tone = tones[index % tones.length];
-
   return (
     <div id="ofertas" className="mt-1">
-    {/* Móvil: las tres primeras ofertas apiladas, cada una con su color y la foto a la derecha. */}
+    {/* Móvil: las cuatro primeras ofertas apiladas, con la foto de fondo y el color en degradado. */}
     <ul aria-label="Ofertas" className="flex flex-col gap-3 sm:hidden">
-      {offers.slice(0, 3).map((o, i) => {
+      {offers.slice(0, 4).map((o, i) => {
         const Heading = i === 0 ? "h1" : "h2";
         const t = tones[i % tones.length];
         return (
-          <li key={o.category} className={`box flex min-h-40 overflow-hidden rounded-3xl ${t.bg} ${t.text} ${t.dark ? "on-dark" : ""}`}>
-            <div className="relative order-last w-1/3 shrink-0 [mask-image:linear-gradient(to_right,transparent,black_45%)]">
-              <Image src={o.image} unoptimized={!o.image.startsWith("/")} alt="" fill preload={i === 0} sizes="33vw" className="object-cover" />
-            </div>
+          <li key={o.category} className={`on-dark box relative isolate flex min-h-48 overflow-hidden rounded-3xl bg-ink ${text}`}>
+            <Image src={o.image} unoptimized={!o.image.startsWith("/")} alt="" fill preload={i === 0} sizes="100vw" className="-z-10 object-cover" />
+            <div aria-hidden className={`absolute inset-0 -z-10 ${t}`} />
+            <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-20 bg-linear-to-b from-black/35 to-transparent" />
             <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-4">
+              <BrandMark />
               <div>
-                <BrandMark />
-                <p className={`mt-3 text-sm ${t.muted}`}>{o.category}</p>
-                <Heading title={o.title} className={`mt-1 truncate text-base ${t.text}`}>{o.title}</Heading>
+                <p className={`text-sm ${muted}`}>{o.category}</p>
+                <Heading title={o.title} className={`mt-1 truncate text-base ${text}`}>{o.title}</Heading>
               </div>
               <button type="button" aria-label={`Ver ofertas de ${o.category}`} onClick={() => onShop(o.category)} className="press min-h-11 self-start rounded-2xl bg-white px-4 font-semibold text-ink">
                 Ver ofertas
@@ -80,36 +83,35 @@ export function PromoBanner({ onShop }: { onShop: (category: Category) => void }
       onPointerLeave={() => setHeld(false)}
       onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)}
       onBlur={() => setHeld(false)}
-      // Carrusel desde tablet: foto a la derecha, texto sobre un degradado horizontal de un solo color por oferta.
-      className={`box relative isolate hidden overflow-hidden rounded-3xl transition-colors duration-700 sm:flex sm:min-h-96 md:aspect-[3/1] ${tone.text} ${tone.dark ? "on-dark" : ""}`}
+      // Carrusel desde tablet: la foto de fondo y el color de la oferta en degradado desde abajo a la izquierda.
+      className={`on-dark box relative isolate hidden overflow-hidden rounded-3xl bg-ink sm:flex sm:min-h-96 md:aspect-[3/1] ${text}`}
     >
+      {offers.map((o, i) => (
+        <Image
+          key={o.category}
+          src={o.image}
+          unoptimized={!o.image.startsWith("/")}
+          alt=""
+          fill
+          sizes="(min-width: 1440px) 1408px, 100vw"
+          className={`-z-10 object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
+        />
+      ))}
       {/* Un degradado por color; se funden al cambiar de oferta. */}
       {tones.map((t, i) => (
-        <div key={t.name} aria-hidden className={`absolute inset-0 -z-10 transition-opacity duration-700 ${t.bg} ${i === index % tones.length ? "opacity-100" : "opacity-0"}`} />
+        <div key={t} aria-hidden className={`absolute inset-0 -z-10 transition-opacity duration-700 ${t} ${i === index % tones.length ? "opacity-100" : "opacity-0"}`} />
       ))}
+      {/* Sombra arriba: mantiene legible la marca y el botón de pausa sobre cualquier foto. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-28 bg-linear-to-b from-black/35 to-transparent" />
 
-      <div className="relative order-last w-2/5 shrink-0 [mask-image:linear-gradient(to_right,transparent,black_45%)]">
-        {offers.map((o, i) => (
-          <Image
-            key={o.category}
-            src={o.image}
-            unoptimized={!o.image.startsWith("/")}
-            alt=""
-            fill
-            sizes="(min-width: 1440px) 560px, 40vw"
-            className={`object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
-          />
-        ))}
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 p-8">
+      <div className="flex min-w-0 max-w-4xl flex-1 flex-col justify-between gap-4 p-8">
         <BrandMark />
         <div className="flex flex-col gap-4">
         {/* Título y texto en una sola línea cada uno; si no entran, se cortan con puntos suspensivos. */}
         <div className="min-w-0">
-          <p className={`text-sm ${tone.muted}`}>{offer.category}</p>
-          <h1 id="promo-titulo" title={offer.title} className={`mt-1 truncate text-2xl lg:text-4xl ${tone.text}`}>{offer.title}</h1>
-          <p className={`mt-2 truncate ${tone.muted}`}>
+          <p className={`text-sm ${muted}`}>{offer.category}</p>
+          <h1 id="promo-titulo" title={offer.title} className={`mt-1 truncate text-2xl lg:text-4xl ${text}`}>{offer.title}</h1>
+          <p className={`mt-2 truncate ${muted}`}>
             {offer.text}
             {deliveryFee > 0 && freeDeliveryFrom > 0 && (
               <> Envío gratis desde <span className="whitespace-nowrap">{money(freeDeliveryFrom)}</span>.</>

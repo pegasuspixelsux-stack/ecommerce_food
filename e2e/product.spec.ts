@@ -16,7 +16,7 @@ test("tarjetas, detalle de producto y compra bloqueada", async ({ page }) => {
   await expect(page).toHaveURL(/\/producto\/banana$/);
   await expect(page.getByRole("heading", { name: "Banana", level: 1 })).toBeVisible();
   await expect(page.getByRole("region", { name: "Comprados junto con este" })).toContainText("Queso Colonia");
-  await expect(page.getByRole("region", { name: "Productos relacionados" }).getByRole("listitem")).toHaveCount(4);
+  await expect(page.getByRole("region", { name: "Comprados junto con este" }).getByRole("listitem")).toHaveCount(6);
   await page.screenshot({ path: `test-results/shots/${test.info().project.name}-detail-locked.png`, caret: "initial" });
 
   // Bloqueado hasta elegir cómo comprar.
@@ -45,7 +45,7 @@ test("tarjetas, detalle de producto y compra bloqueada", async ({ page }) => {
   expect(extra).toBeLessThanOrEqual(0);
   await page.screenshot({ path: `test-results/shots/${test.info().project.name}-detail.png`, caret: "initial" });
 
-  await page.getByRole("region", { name: "Productos relacionados" }).getByRole("link").first().click();
+  await page.getByRole("region", { name: "Comprados junto con este" }).getByRole("link").first().click();
   await expect(page).not.toHaveURL(/banana/);
   if (test.info().project.name === "desktop") {
     await page.setViewportSize({ width: 1920, height: 1000 });

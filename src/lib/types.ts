@@ -23,6 +23,8 @@ export type Order = {
   pickup?: boolean;
   /** Cómo paga el cliente. */
   payment?: PaymentMethod;
+  /** true cuando la tienda confirmó el pago. Ausente = pendiente. */
+  paid?: boolean;
   status: OrderStatus;
   createdAt: string;
   /** "phone" si lo cargó una persona de la tienda a pedido del cliente. */

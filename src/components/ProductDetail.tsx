@@ -72,8 +72,13 @@ function Detail({ product }: { product: Product }) {
     const ids = order.items.map((i) => i.id.split("::")[0]);
     if (ids.includes(product.id)) for (const other of ids) if (other !== product.id) together.set(other, (together.get(other) ?? 0) + 1);
   }
-  const bought = [...together].sort((a, b) => b[1] - a[1]).flatMap(([id]) => products.find((p) => p.id === id) ?? []);
-  const related = products.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
+  // Seis sugerencias: primero lo que más se compra junto; si faltan, de la misma categoría y luego del resto.
+  const pool = [
+    ...[...together].sort((a, b) => b[1] - a[1]).flatMap(([id]) => products.find((p) => p.id === id) ?? []),
+    ...products.filter((p) => p.category === product.category),
+    ...products,
+  ];
+  const bought = [...new Map(pool.filter((p) => p.id !== product.id && p.inStock).map((p) => [p.id, p])).values()].slice(0, 6);
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-4">
@@ -167,12 +172,11 @@ function Detail({ product }: { product: Product }) {
         </div>
       </div>
 
-      <Rail title="Comprados junto con este" products={bought} />
-      {related.length > 0 && (
-        <section aria-label="Productos relacionados" className="mt-8">
-          <h2 className="mb-3 text-xl">Productos relacionados</h2>
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {related.map((p) => <ProductCard key={p.id} product={p} view="grid" />)}
+      {bought.length > 0 && (
+        <section aria-label="Comprados junto con este" className="mt-8">
+          <h2 className="mb-3 text-xl">Comprados junto con este</h2>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+            {bought.map((p) => <ProductCard key={p.id} product={p} view="grid" />)}
           </ul>
         </section>
       )}
@@ -181,26 +185,3 @@ function Detail({ product }: { product: Product }) {
 }
 
 /** Fila deslizable de productos. */
-function Rail({ title, products }: { title: string; products: Product[] }) {
-  const { client, priceOf } = useWholesale();
-  if (products.length === 0) return null;
-  return (
-    <section aria-label={title} className="mt-8">
-      <h2 className="mb-3 text-xl">{title}</h2>
-      <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
-        {products.map((p) => (
-          <li key={p.id} className="w-36 shrink-0 snap-start md:w-52">
-            <Link href={`/producto/${p.id}`} className="press block overflow-hidden rounded-2xl box bg-white">
-              <ProductThumb product={p} className="w-full" iconClass="size-12" />
-              <div className="p-3">
-                <p className="truncate text-sm">{p.name}</p>
-                <p className="mb-1 text-xs text-muted">{p.unit}</p>
-                <Price value={priceOf(p).finalPrice} wholesale={Boolean(client)} />
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}

@@ -48,7 +48,7 @@ export function TopNav({ home = false, dashboard = false }: { home?: boolean; da
     <header data-scrolled={scrolled} data-home={home} className="topbar sticky top-0 z-30">
       <div className={`mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 px-4 ${dashboard ? "md:grid md:grid-cols-[1fr_auto_1fr]" : ""}`}>
         <div className={dashboard ? "flex items-center md:min-w-0" : ""}>
-          <div className={dashboard ? "md:hidden" : ""}><Logo compact /></div>
+          <div className={dashboard ? "md:hidden" : ""}><Logo compact text="Your Logo" /></div>
           {dashboard && session && (
             <p className="hidden max-w-80 truncate text-xl md:block" title={session.name}>
               Hola, <span className="font-semibold">{session.name.split(" ")[0]}</span>

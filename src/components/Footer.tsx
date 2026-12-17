@@ -13,7 +13,7 @@ const payments = [
 
 export function Footer() {
   return (
-    <footer className="bg-[var(--nav-yellow)] text-ink">
+    <footer className="bg-[var(--scroll-yellow)] text-ink">
       <div className="mx-auto grid max-w-[1440px] gap-12 px-4 py-14 md:grid-cols-3 md:gap-16 md:py-20">
         <div>
           <Logo />

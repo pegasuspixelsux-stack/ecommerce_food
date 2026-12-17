@@ -27,6 +27,7 @@
   --field-border: #76857a;
   --danger: #a5362b;
   --nav-yellow: #fff3b0;
+  --scroll-yellow: #bae6fd;
 }
 
 @theme inline {
@@ -215,7 +216,7 @@ button {
 }
 /* Al desplazarse se vuelve amarillo sólido. */
 .topbar[data-scrolled="true"] {
-  background: var(--nav-yellow);
+  background: var(--scroll-yellow);
   box-shadow: 0 2px 12px var(--shade-08);
 }
 .topbar :focus-visible {
@@ -230,8 +231,14 @@ button {
   transition: background-color 200ms ease;
 }
 body:has(.topbar[data-scrolled="true"]) .search-dock {
-  background: var(--nav-yellow);
-  box-shadow: 0 0 0 100vmax var(--nav-yellow);
+  background: var(--scroll-yellow);
+  box-shadow: 0 0 0 100vmax var(--scroll-yellow);
+  clip-path: inset(0 -100vmax);
+}
+/* Escritorio: la fila fija de categorías y buscador usa el mismo fondo que la barra superior. */
+.catalog-dock[data-stuck="true"] {
+  background: var(--scroll-yellow);
+  box-shadow: 0 0 0 100vmax var(--scroll-yellow);
   clip-path: inset(0 -100vmax);
 }
 

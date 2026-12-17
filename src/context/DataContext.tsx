@@ -20,6 +20,8 @@ const actions = {
   },
   setStatus: (id: string, status: OrderStatus) =>
     orders.set((all) => all.map((o) => (o.id === id ? { ...o, status } : o))),
+  setPaid: (id: string, paid: boolean) =>
+    orders.set((all) => all.map((o) => (o.id === id ? { ...o, paid } : o))),
   setDriver: (id: string, driverId: string | undefined) =>
     orders.set((all) => all.map((o) => (o.id === id ? { ...o, driverId } : o))),
   addUser: (user: Omit<User, "id">) => usersStore.set((all) => [...all, { ...user, id: crypto.randomUUID() }]),
