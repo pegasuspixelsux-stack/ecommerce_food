@@ -44,7 +44,8 @@ export function Dashboard() {
   return (
     <div className="px-4 py-5 md:px-6">
       <aside className={`md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex md:flex-col md:rounded-r-2xl md:bg-linear-to-b ${open ? "md:w-[17.6rem]" : "md:w-[4.5rem]"} md:from-(--brand-deep) md:to-(--deep-dark) md:p-3 md:text-white md:shadow-[0_6px_18px_var(--shade-08)]`}>
-        <div className={`flex items-center justify-between gap-2 ${open ? "" : "md:flex-col"}`}>
+        {/* Fila del logo y el botón de contraer: solo en escritorio; en móvil el logo está en la barra superior. */}
+        <div className={`hidden items-center justify-between gap-2 md:flex ${open ? "" : "md:flex-col"}`}>
           <div className="min-w-0">
             {/* En móvil la barra superior ya muestra el logo. */}
             <Link href="/" className="hidden min-h-11 items-center gap-2 md:flex">
@@ -61,10 +62,7 @@ export function Dashboard() {
             className="press hidden size-11 shrink-0 place-items-center rounded-2xl hover:bg-white/15 md:grid"
           >
             {open ? <PanelLeftClose aria-hidden className="size-5" /> : <PanelLeftOpen aria-hidden className="size-5" />}
-          </button>
-          <Link href="/" className="ml-auto inline-flex min-h-11 items-center gap-2 text-secondary md:hidden">
-            <Store aria-hidden className="size-5" /> Ver Tienda
-          </Link>
+          </button>
         </div>
         <nav aria-label="Secciones del panel" className="no-scrollbar mt-2 flex snap-x gap-1 overflow-x-auto overscroll-x-contain rounded-2xl box bg-surface p-1 md:flex-1 md:flex-col md:overflow-visible md:bg-transparent md:p-0 md:shadow-none">
           {tabs.map(({ id, label: text, icon: Icon }) => (
