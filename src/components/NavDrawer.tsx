@@ -1,17 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, LogIn, Store } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, LogIn, LogOut, Store } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { useUI } from "@/context/UIContext";
 import { useWholesale } from "@/context/WholesaleContext";
 import { navLinks } from "@/data/store";
 import { Drawer } from "@/components/Drawer";
+import { adminTabs } from "@/components/admin/tabsMeta";
 
 const row = "flex items-center gap-3 rounded-xl px-3 py-3 text-lg hover:bg-surface";
 
 export function NavDrawer() {
   const { panel, close, openWholesale, openLogin } = useUI();
   const { client, signOut } = useWholesale();
+  const { session, signOut: signOutAdmin } = useAuth();
+  const inDashboard = usePathname().startsWith("/dashboard");
+
+  // En el panel, el menú lista las secciones del panel y no las de la tienda.
+  if (inDashboard) {
+    return (
+      <Drawer open={panel === "menu"} onClose={close} title="Panel">
+        <nav aria-label="Menú del panel" className="flex flex-col overflow-y-auto p-3">
+          {adminTabs.map(({ id, label, icon: Icon }) => (
+            <Link key={id} href={`/dashboard?tab=${id}`} replace scroll={false} onClick={close} className={row}>
+              <Icon aria-hidden className="size-5 text-secondary" /> {label}
+            </Link>
+          ))}
+          <hr className="my-2 border-line" />
+          <Link href="/" onClick={close} className={row}>
+            <Store aria-hidden className="size-5 text-secondary" /> Ver Tienda
+          </Link>
+          {session && (
+            <button type="button" onClick={() => { close(); signOutAdmin(); }} className={`${row} w-full text-left`}>
+              <LogOut aria-hidden className="size-5 text-secondary" /> Cerrar sesión
+            </button>
+          )}
+        </nav>
+      </Drawer>
+    );
+  }
+
   return (
     <Drawer open={panel === "menu"} onClose={close} title="Menú">
       <nav aria-label="Menú móvil" className="flex flex-col overflow-y-auto p-3">
