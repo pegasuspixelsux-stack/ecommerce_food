@@ -8,7 +8,7 @@ export const adminTabs = [
   { id: "products", label: "Productos", icon: Package },
   { id: "users", label: "Usuarios", icon: Users },
   { id: "wholesale", label: "Mayoristas", icon: BadgePercent },
-  { id: "tiers", label: "Niveles de precios", icon: Tags },
+  { id: "tiers", label: "Precios", icon: Tags },
   { id: "reports", label: "Reportes", icon: ChartColumn },
   { id: "offers", label: "Ofertas", icon: Megaphone },
   { id: "settings", label: "Configuración", icon: Settings },

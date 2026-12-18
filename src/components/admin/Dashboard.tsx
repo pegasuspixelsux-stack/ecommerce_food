@@ -62,9 +62,9 @@ export function Dashboard() {
             className="press hidden size-11 shrink-0 place-items-center rounded-2xl hover:bg-white/15 md:grid"
           >
             {open ? <PanelLeftClose aria-hidden className="size-5" /> : <PanelLeftOpen aria-hidden className="size-5" />}
-          </button>
+          </button>
         </div>
-        <nav aria-label="Secciones del panel" className="no-scrollbar mt-2 flex snap-x gap-1 overflow-x-auto overscroll-x-contain rounded-2xl box bg-surface p-1 md:flex-1 md:flex-col md:overflow-visible md:bg-transparent md:p-0 md:shadow-none">
+        <nav aria-label="Secciones del panel" className="no-scrollbar mt-2 flex snap-x gap-1 overflow-x-auto overscroll-x-contain border-b border-line md:flex-1 md:border-b-0 md:flex-col md:overflow-visible md:bg-transparent md:p-0 md:shadow-none">
           {tabs.map(({ id, label: text, icon: Icon }) => (
             <Fragment key={id}>
               {id === "settings" && (
@@ -81,9 +81,9 @@ export function Dashboard() {
                 scroll={false}
                 aria-current={tab.id === id ? "page" : undefined}
                 aria-label={text}
-                className={`relative flex min-h-12 shrink-0 flex-none flex-col whitespace-nowrap items-center justify-center gap-1 rounded-2xl px-1.5 text-xs aria-[current=page]:text-white md:aria-[current=page]:text-ink md:min-h-11 md:flex-none md:flex-row md:gap-2 md:px-3 md:text-sm ${open ? "md:justify-start" : "md:justify-center"}`}
+                className={`relative flex min-h-12 shrink-0 flex-none flex-col whitespace-nowrap items-center justify-center gap-1 rounded-2xl px-1.5 text-xs aria-[current=page]:font-semibold aria-[current=page]:text-secondary md:aria-[current=page]:text-ink md:min-h-11 md:flex-none md:flex-row md:gap-2 md:px-3 md:text-sm ${open ? "md:justify-start" : "md:justify-center"}`}
               >
-                {tab.id === id && <motion.span layoutId="admin-tab" transition={{ type: "spring", duration: 0.35, bounce: 0.1 }} className="absolute inset-0 rounded-2xl bg-(--brand-deep) md:bg-(--sun)" />}
+                {tab.id === id && <motion.span layoutId="admin-tab" transition={{ type: "spring", duration: 0.35, bounce: 0.1 }} className="absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-secondary md:inset-0 md:h-auto md:rounded-2xl md:bg-(--sun)" />}
                 <Icon aria-hidden className={`relative ${open ? "size-4" : "md:size-5"}`} />
                 <span className={`relative ${open ? "" : "md:sr-only"}`}>{text}</span>
               </Link>
