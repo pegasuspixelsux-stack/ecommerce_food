@@ -26,7 +26,7 @@ export function CategoryPills({ value, onChange }: { value: Filter; onChange: (v
             {active && (
               <motion.span layoutId="category-indicator" transition={{ type: "spring", duration: 0.4, bounce: 0.15 }} className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-secondary md:inset-x-3" />
             )}
-            <span className={`box grid size-14 place-items-center rounded-2xl transition-colors md:hidden ${active ? "bg-secondary text-white" : "bg-[var(--scroll-yellow)] text-secondary"}`}>
+            <span className={`box grid size-14 place-items-center rounded-2xl transition-colors md:hidden ${active ? "bg-secondary text-white" : "bg-primary text-white"}`}>
               <CategoryIcon name={option} className="size-9" />
             </span>
             <span className="relative md:whitespace-nowrap">{option}</span>

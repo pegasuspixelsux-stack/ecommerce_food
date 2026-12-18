@@ -8,7 +8,7 @@ export function Logo({ compact = false, text }: { compact?: boolean; text?: stri
   const { name } = useBrand();
   return (
     <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2">
-      <BrandIcon />
+      <BrandIcon box="rounded-xl bg-primary text-white" />
       <span className={`font-display text-[1.05rem] font-medium ${compact ? "md:sr-only lg:not-sr-only" : ""}`}>
         {text ?? name}
       </span>
