@@ -36,7 +36,7 @@ test("acceso mayorista, precios por nivel y panel", async ({ page, isMobile }) =
   for (let i = 0; i < 4; i++) await add.click();
   await expect(page.getByRole("complementary", { name: "Resumen del carrito" })).toContainText("$U 528");
   await page.getByRole("button", { name: "Ver Carrito" }).click();
-  const cart = page.getByRole("dialog", { name: "Tu carrito" });
+  const cart = page.getByRole("dialog", { name: /^Pedido SD-\d+$/ });
   await expect(cart.getByTestId("subtotal")).toHaveText("$U 528");
   await cart.getByLabel("Dirección").fill("Calle Mayorista 1");
   await cart.getByRole("button", { name: "Finalizar Pedido" }).click();

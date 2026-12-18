@@ -10,10 +10,11 @@ export const usersStore = persisted<User[]>("users", seedUsers);
 /** Pedidos hechos desde este navegador, para que un invitado pueda seguirlos. */
 const ownOrderIds = persisted<string[]>("own-orders", []);
 
+const nextId = (all: Order[]) => `SD-${Math.max(1000, ...all.map((o) => Number(o.id.slice(3)) || 0)) + 1}`;
+
 const actions = {
   placeOrder(input: Omit<Order, "id" | "status" | "createdAt">, own = true): Order {
-    const next = Math.max(1000, ...orders.get().map((o) => Number(o.id.slice(3)) || 0)) + 1;
-    const order: Order = { ...input, id: `SD-${next}`, status: "Pendiente", createdAt: new Date().toISOString() };
+    const order: Order = { ...input, id: nextId(orders.get()), status: "Pendiente", createdAt: new Date().toISOString() };
     orders.set((all) => [order, ...all]);
     if (own) ownOrderIds.set((ids) => [order.id, ...ids]);
     return order;
@@ -29,7 +30,7 @@ const actions = {
     usersStore.set((all) => all.map((u) => (u.id === id ? { ...u, active: !u.active } : u))),
 };
 
-type Data = { orders: Order[]; users: User[]; ownOrderIds: string[] } & typeof actions;
+type Data = { orders: Order[]; users: User[]; ownOrderIds: string[]; nextOrderId: string } & typeof actions;
 
 const DataContext = createContext<Data | null>(null);
 
@@ -38,7 +39,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const userList = usersStore.useValue();
   const own = ownOrderIds.useValue();
   const value = useMemo(
-    () => ({ orders: orderList, users: userList, ownOrderIds: own, ...actions }),
+    () => ({ orders: orderList, users: userList, ownOrderIds: own, nextOrderId: nextId(orderList), ...actions }),
     [orderList, userList, own],
   );
   return <DataContext value={value}>{children}</DataContext>;

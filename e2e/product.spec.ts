@@ -29,7 +29,7 @@ test("tarjetas, detalle de producto y compra bloqueada", async ({ page }) => {
   await page.getByRole("button", { name: "Sumar cantidad" }).click();
   await page.getByRole("button", { name: "Agregar al Carrito" }).click();
   await page.getByRole("button", { name: "Ver carrito", exact: true }).click();
-  const cart = page.getByRole("dialog", { name: "Tu carrito" });
+  const cart = page.getByRole("dialog", { name: /^Pedido SD-\d+$/ });
   await expect(cart.getByTestId("qty-banana::case")).toHaveText("2");
   await expect(cart.getByTestId("subtotal")).toHaveText("$U 1.691");
   await page.keyboard.press("Escape");

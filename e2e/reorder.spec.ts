@@ -18,7 +18,7 @@ test("favoritos, último pedido, pedido telefónico e informe", async ({ page, i
 
   // Vaciar el carrito y cargar los favoritos: vuelve con la cantidad guardada, editable.
   await page.getByRole("button", { name: "Ver Carrito" }).click();
-  const cart = page.getByRole("dialog", { name: "Tu carrito" });
+  const cart = page.getByRole("dialog", { name: /^Pedido SD-\d+$/ });
   await cart.getByRole("button", { name: "Quitar Banana", exact: true }).click();
   await cart.getByRole("button", { name: /Cargar favoritos \(1\)/ }).click();
   await expect(cart.getByTestId("qty-banana")).toHaveText("3");

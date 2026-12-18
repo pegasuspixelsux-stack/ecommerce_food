@@ -22,7 +22,7 @@ async function noOverflow(page: Page) {
 }
 
 const quickNav = (page: Page) => page.getByRole("navigation", { name: "Accesos rápidos" });
-const cartDialog = (page: Page) => page.getByRole("dialog", { name: "Tu carrito" });
+const cartDialog = (page: Page) => page.getByRole("dialog", { name: /^Pedido SD-\d+$/ });
 
 async function loginAdmin(page: Page) {
   await page.goto("/login");

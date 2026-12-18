@@ -101,7 +101,7 @@ test("paleta de tres colores y contraste AA", async ({ page, isMobile }) => {
   await audit(page, "cart-bar");
 
   await bar.getByRole("button", { name: "Ver Carrito" }).click();
-  const cart = page.getByRole("dialog", { name: "Tu carrito" });
+  const cart = page.getByRole("dialog", { name: /^Pedido SD-\d+$/ });
   const finish = cart.getByRole("button", { name: "Finalizar Pedido" });
   await expect(finish).toHaveCSS("background-color", rgb.primary);
   await finish.click();

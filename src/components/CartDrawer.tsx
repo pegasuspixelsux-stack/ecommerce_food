@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Banknote, CircleCheck, CreditCard, MessageCircle, Minus, NotebookTabs, Plus, ShoppingBasket, Store, Trash2, Truck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -22,9 +22,12 @@ import { QuickOrder } from "@/components/QuickOrder";
 
 export function CartDrawer() {
   const { panel, close } = useUI();
+  const { nextOrderId } = useData();
+  // El título muestra el número del pedido; tras confirmarlo conserva el número registrado.
+  const [placedId, setPlacedId] = useState("");
   return (
-    <Drawer open={panel === "cart"} onClose={close} title="Tu carrito">
-      <CartContents />
+    <Drawer open={panel === "cart"} onClose={close} title={`Pedido ${placedId || nextOrderId}`}>
+      <CartContents onPlaced={setPlacedId} />
     </Drawer>
   );
 }
@@ -54,7 +57,7 @@ const paymentIcons: Record<PaymentMethod, typeof Truck> = { Efectivo: Banknote, 
 
 const primary = "press flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary text-on-primary hover:bg-primary-hover px-5";
 
-function CartContents() {
+function CartContents({ onPlaced }: { onPlaced: (id: string) => void }) {
   const { lines, subtotal, tax, taxRate, delivery, total, pickup, setPickup, setQuantity, clear } = useCart();
   const { deliveryFee, freeDeliveryFrom } = useCharges();
   const { name: brandName } = useBrand();
@@ -66,6 +69,8 @@ function CartContents() {
   const [form, setForm] = useState({ name: customer?.name ?? "", phone: customer?.phone ?? "", address: "", notes: "" });
   const [errors, setErrors] = useState<Partial<Record<"name" | "phone" | "address", string>>>({});
   const [placed, setPlaced] = useState<Order | null>(null);
+  // Al cerrarse el carrito, el título vuelve a mostrar el próximo número.
+  useEffect(() => () => onPlaced(""), [onPlaced]);
   const [payment, setPayment] = useState<PaymentMethod>("Efectivo");
   // Cuenta corriente solo para clientes con sesión: un invitado no tiene cuenta en la tienda.
   const payments = paymentMethods.filter((m) => m !== "Cuenta corriente" || customer);
@@ -129,8 +134,7 @@ function CartContents() {
     const invalid = (["name", "phone", "address"] as const).find((k) => next[k]);
     if (invalid) return document.getElementById(`order-${invalid}`)?.focus();
     if (toMinimum > 0) return;
-    setPlaced(
-      placeOrder({
+    const order = placeOrder({
         customer: form.name.trim(),
         phone: form.phone.trim(),
         address: pickup ? "Retiro en el local" : form.address.trim(),
@@ -142,8 +146,9 @@ function CartContents() {
         payment: chosenPayment,
         wholesale: client ? { clientId: client.id, name: client.name, level: client.level, tierName } : undefined,
         items: lines.map(({ key, product: p, option, quantity, unitPrice }) => ({ id: key, name: p.name, unit: option.label, price: unitPrice, quantity })),
-      }),
-    );
+      });
+    setPlaced(order);
+    onPlaced(order.id);
     clear();
   }
 
