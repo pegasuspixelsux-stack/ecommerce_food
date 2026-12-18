@@ -74,7 +74,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Suspense>
       </div>
       <CartDrawer />
-      <NavDrawer />
+      {/* NavDrawer usa usePathname: en rutas dinámicas necesita Suspense. */}
+      <Suspense>
+        <NavDrawer />
+      </Suspense>
       <LoginModal />
       <WholesaleRequestModal />
     </>

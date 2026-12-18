@@ -14,9 +14,12 @@ export default function ProductPage() {
         <ProductDetail />
       </Suspense>
       {/* Mismo pie que el inicio, separado del contenido. */}
-      <div className="mt-16 md:mt-24">
-        <Footer />
-      </div>
+      {/* El pie usa hooks de cliente (ruta y sesión): necesita su propio Suspense en una ruta dinámica. */}
+      <Suspense>
+        <div className="mt-16 md:mt-24">
+          <Footer />
+        </div>
+      </Suspense>
     </>
   );
 }
